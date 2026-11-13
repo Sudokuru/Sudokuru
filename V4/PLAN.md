@@ -1,4 +1,4 @@
-# Sudokuru 4.0 Rebuild Plan Revision 1.9
+# Sudokuru 4.0 Rebuild Plan Revision 1.10
 
 ## TL;DR
 
@@ -12,6 +12,10 @@ Rebuild the `Sudokuru` package (v4.0) as a **modular, functional, immutable** Su
 
 ## Changelog
 
+* 1.10
+  * Implemented the difficulty module using bounded refutation and early single availability (dependency scores)
+  * Updated `getRawDifficulty` to accept immutable inputs and an optional trusted matching solution, returning a deterministic integer that may be negative and is `0` for completed puzzles
+  * Documented optional `RawDifficultyOptions` for tuning sampling, trial budget, seeds, weights, normalization, refutation cap, and output scale
 * 1.9
   * Replaced SudokuVision strategy queues with lazy location generators
   * Changed the SudokuVision interface from `pop()` to generator-style `next()`
@@ -603,7 +607,7 @@ For each strategy:
 | ☑      | `getHint`                                    | Deterministic; staged hints; strategy ordering; tests              | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `getAllHints`                                | Deterministic; uses one required strategy; tests                   | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `applyHint`                                  | Pure; correct diffs; tests                                         | <https://github.com/Sudokuru/Sudokuru/pull/119> |
-| ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | —       |
+| ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | <https://github.com/Sudokuru/Sudokuru/pull/122> |
 | ☐      | `getGameDifficulty` (placeholder ok)         | Returns `GameDifficulty`; boundaries documented                    | —       |
 | ☐      | `getGivensCount`                             | Correct count; tests                                               | —       |
 | ☐      | `getSudokuData`                              | Produces SudokuData; drill loop stable; tests                      | —       |
