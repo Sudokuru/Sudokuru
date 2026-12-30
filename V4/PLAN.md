@@ -614,7 +614,7 @@ For each strategy:
 | ☑      | `getAllHints`                                | Deterministic; uses one required strategy; tests                   | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `applyHint`                                  | Pure; correct diffs; tests                                         | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | <https://github.com/Sudokuru/Sudokuru/pull/122> |
-| ☑      | `getGameDifficulty`                          | Returns `GameDifficulty`; corpus-calibrated boundaries documented and tested | —       |
+| ☑      | `getGameDifficulty`                          | Returns `GameDifficulty`; corpus-calibrated boundaries documented and tested | <https://github.com/Sudokuru/Sudokuru/pull/123> |
 | ☐      | `getGivensCount`                             | Correct count; tests                                               | —       |
 | ☐      | `getSudokuData`                              | Produces SudokuData; drill loop stable; tests                      | —       |
 | ☐      | Simplify notes doc                           | Example + approval                                                 | —       |
