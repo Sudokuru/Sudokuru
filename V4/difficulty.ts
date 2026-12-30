@@ -3,6 +3,8 @@ import { getRefutationScore } from "./refutation";
 import type { CellProps, SudokuNumber } from "./Types";
 import { getPuzzleSolution } from "./validate";
 
+export { getGameDifficulty } from "./gameDifficulty";
+
 /** Optional tuning parameters for the combined raw difficulty score. */
 export interface RawDifficultyOptions {
   /** Positive integer number of refutation paths. Default: 1. */
