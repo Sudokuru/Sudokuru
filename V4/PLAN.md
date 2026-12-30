@@ -14,7 +14,7 @@ Rebuild the `Sudokuru` package (v4.0) as a **modular, functional, immutable** Su
 
 * 1.11
   * Implemented `getGameDifficulty` with nine data-backed, contiguous V4 score bands using the existing label names
-  * Added a resumable Clearinghouse calibration workflow independent of hint support and legacy exports
+  * Added a Clearinghouse calibration workflow independent of hint support and legacy exports
   * Improved unique-solution search with deterministic most-constrained-cell traversal for full-corpus validation
 
 * 1.10
