@@ -1,3 +1,4 @@
+import { SUDOKU_GAME_DIFFICULTIES } from "../../Types";
 import { getGameDifficulty } from "../../gameDifficulty";
 import { GAME_DIFFICULTY_THRESHOLDS } from "../../gameDifficultyThresholds";
 
@@ -13,6 +14,10 @@ const transitions = [
 ] as const;
 
 describe("getGameDifficulty", () => {
+  it("has one threshold between each pair of labels", () => {
+    expect(GAME_DIFFICULTY_THRESHOLDS).toHaveLength(SUDOKU_GAME_DIFFICULTIES.length - 1);
+  });
+
   transitions.forEach(([below, at], index) => {
     it(`advances from ${below} to ${at} at its inclusive threshold`, () => {
       const threshold = GAME_DIFFICULTY_THRESHOLDS[index];
