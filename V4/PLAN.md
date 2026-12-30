@@ -1,4 +1,4 @@
-# Sudokuru 4.0 Rebuild Plan Revision 1.10
+# Sudokuru 4.0 Rebuild Plan Revision 1.11
 
 ## TL;DR
 
@@ -11,6 +11,11 @@ Rebuild the `Sudokuru` package (v4.0) as a **modular, functional, immutable** Su
 * A roadmap that delivers value incrementally (docs-first + TDD strategy examples)
 
 ## Changelog
+
+* 1.11
+  * Implemented `getGameDifficulty` with nine data-backed, contiguous V4 score bands using the existing label names
+  * Added a resumable Clearinghouse calibration workflow independent of hint support and legacy exports
+  * Improved unique-solution search with deterministic most-constrained-cell traversal for full-corpus validation
 
 * 1.10
   * Implemented the difficulty module using bounded refutation and early single availability (dependency scores)
@@ -272,11 +277,12 @@ A stage may include any of the following (each optional):
 
 **Notes**
 
-* Returns the associated difficulty bracket name of the raw difficulty.
-* Should be within the ballpark of other 3rd party solvers (e.g., Sudoku Coach)
-* Current “grandmaster” naming likely gets toned down.
-* Potential future feature: tiered labels (I/II/III + Gold/Silver/Bronze).
-* Keep v4.0 scope small: return a stable label, keep tiers as future toggle.
+* Exported from `difficulty.ts`; returns one of the existing nine `GameDifficulty` names, novice through grandmaster.
+* Uses eight inclusive lower boundaries calibrated to approximately equal populations across 140,000 unique Clearinghouse puzzles, with tied scores kept together.
+* Classifies raw scores directly, including negative values and zero.
+* Calibrated for original 9x9 puzzles scored with default `getRawDifficulty` options. External solver equivalence, other board sizes, and custom scoring options are not calibrated.
+* See calibration report and reproduction instructions in the sibling Clearinghouse checkout (`calibration/README.md`) for exact boundaries, coverage, provenance, and source distributions.
+* Tiered labels remain a future feature.
 
 ---
 
@@ -608,7 +614,7 @@ For each strategy:
 | ☑      | `getAllHints`                                | Deterministic; uses one required strategy; tests                   | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `applyHint`                                  | Pure; correct diffs; tests                                         | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | <https://github.com/Sudokuru/Sudokuru/pull/122> |
-| ☐      | `getGameDifficulty` (placeholder ok)         | Returns `GameDifficulty`; boundaries documented                    | —       |
+| ☑      | `getGameDifficulty`                          | Returns `GameDifficulty`; corpus-calibrated boundaries documented and tested | —       |
 | ☐      | `getGivensCount`                             | Correct count; tests                                               | —       |
 | ☐      | `getSudokuData`                              | Produces SudokuData; drill loop stable; tests                      | —       |
 | ☐      | Simplify notes doc                           | Example + approval                                                 | —       |
