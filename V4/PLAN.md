@@ -277,7 +277,7 @@ A stage may include any of the following (each optional):
 
 **Notes**
 
-* Exported from `difficulty.ts`; returns one of the existing nine `GameDifficulty` names, novice through grandmaster.
+* Import `getGameDifficulty` from `gameDifficulty.ts`. It returns one of the nine `GameDifficulty` names, novice through grandmaster.
 * Uses eight inclusive lower boundaries calibrated to approximately equal populations across 140,000 unique Clearinghouse puzzles, with tied scores kept together.
 * Classifies raw scores directly, including negative values and zero.
 * Calibrated for original 9x9 puzzles scored with default `getRawDifficulty` options. External solver equivalence, other board sizes, and custom scoring options are not calibrated.

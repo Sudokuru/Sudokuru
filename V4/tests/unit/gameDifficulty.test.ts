@@ -1,4 +1,4 @@
-import { getGameDifficulty } from "../../difficulty";
+import { getGameDifficulty } from "../../gameDifficulty";
 import { GAME_DIFFICULTY_THRESHOLDS } from "../../gameDifficultyThresholds";
 
 const transitions = [
