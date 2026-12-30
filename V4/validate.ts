@@ -98,7 +98,7 @@ export function getPuzzleSolution(
     );
   }
 
-  const solveState: SolveState = searchForSolutions(normalizedPuzzle, size, layout, 0, {
+  const solveState: SolveState = searchForSolutions(normalizedPuzzle, size, layout, {
     solutionCount: 0,
     solution: null,
   });
@@ -523,6 +523,47 @@ function recordSolution(
   };
 }
 
+type EmptyCell = {
+  rowIndex: number;
+  columnIndex: number;
+  candidates: number[];
+};
+
+/**
+ * Selects the empty cell with the fewest legal candidates, breaking ties in
+ * row-major order. A cell with no candidates means this branch cannot solve.
+ * Returns null when the board is full.
+ * @internal Exposed for direct solver tests.
+ */
+export function findMostConstrainedCell(
+  board: readonly (readonly number[])[],
+  size: number,
+  layout: BoxLayout
+): EmptyCell | null {
+  let best: EmptyCell | null = null;
+  for (let rowIndex = 0; rowIndex < size; rowIndex += 1) {
+    for (let columnIndex = 0; columnIndex < size; columnIndex += 1) {
+      if (board[rowIndex][columnIndex] !== 0) continue;
+
+      const candidates: number[] = [];
+      for (let value = 1; value <= size; value += 1) {
+        if (isCandidate(board, size, layout, rowIndex, columnIndex, value)) {
+          candidates.push(value);
+        }
+      }
+
+      const cell = { rowIndex, columnIndex, candidates };
+      // One empty cell with no legal value makes this branch unsolvable,
+      // so there is no need to scan the remaining cells.
+      if (candidates.length === 0) return cell;
+      if (best === null || candidates.length < best.candidates.length) {
+        best = cell;
+      }
+    }
+  }
+  return best;
+}
+
 /**
  * Performs deterministic backtracking and returns an immutable solve state.
  *
@@ -533,30 +574,19 @@ function searchForSolutions(
   board: readonly (readonly number[])[],
   size: number,
   layout: BoxLayout,
-  index: number,
   solveState: SolveState
 ): SolveState {
-  // A completed traversal means the current board is a valid full solution.
-  if (index === size * size) {
-    return recordSolution(board, solveState);
-  }
+  const cell = findMostConstrainedCell(board, size, layout);
+  // No empty cells remain, so count the completed board as a solution.
+  if (cell === null) return recordSolution(board, solveState);
+  // An empty cell with no legal value makes this branch a dead end.
+  if (cell.candidates.length === 0) return solveState;
 
-  const rowIndex: number = Math.floor(index / size);
-  const columnIndex: number = index % size;
-
-  // Filled cells are part of the fixed puzzle state, so continue to the next position.
-  if (board[rowIndex][columnIndex] !== 0) {
-    return searchForSolutions(board, size, layout, index + 1, solveState);
-  }
-
+  const { rowIndex, columnIndex, candidates } = cell;
   let nextSolveState: SolveState = solveState;
 
   // Candidates are tried in ascending order to keep the solver deterministic.
-  for (let candidate: number = 1; candidate <= size; candidate += 1) {
-    if (!isCandidate(board, size, layout, rowIndex, columnIndex, candidate)) {
-      continue;
-    }
-
+  for (const candidate of candidates) {
     const boardWithCandidate: readonly (readonly number[])[] = withPlacedValue(
       board,
       rowIndex,
@@ -567,7 +597,6 @@ function searchForSolutions(
       boardWithCandidate,
       size,
       layout,
-      index + 1,
       nextSolveState
     );
 

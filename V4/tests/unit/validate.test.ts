@@ -1,10 +1,12 @@
 import {
+  BOX_LAYOUTS,
   CellProps,
   SudokuNumber,
   SupportedBoardSize,
   SUPPORTED_BOARD_SIZES,
 } from "../../Types";
 import {
+  findMostConstrainedCell,
   getPuzzle,
   getPuzzleString,
   getPuzzleSolution,
@@ -724,4 +726,60 @@ describe("getPuzzleSolution", () => {
     }
   });
 
+});
+
+describe("findMostConstrainedCell", () => {
+  it("returns null for a filled board", () => {
+    expect(findMostConstrainedCell(SOLVED_TEST_BOARDS[4], 4, BOX_LAYOUTS[4])).toBeNull();
+  });
+
+  it("selects a more constrained cell in a later row", () => {
+    const board = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [1, 2, 0, 0],
+      [3, 0, 0, 0],
+    ];
+
+    expect(findMostConstrainedCell(board, 4, BOX_LAYOUTS[4]))
+      .toEqual({ rowIndex: 3, columnIndex: 1, candidates: [4] });
+  });
+
+  it("breaks ties in row-major order and lists candidates in ascending order", () => {
+    const board = [
+      [1, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ];
+
+    expect(findMostConstrainedCell(board, 4, BOX_LAYOUTS[4]))
+      .toEqual({ rowIndex: 0, columnIndex: 1, candidates: [2, 3, 4] });
+  });
+
+  it("reports a dead end in a later row even after finding legal candidates earlier", () => {
+    const board = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 1, 2, 3],
+      [4, 0, 0, 0],
+    ];
+
+    expect(findMostConstrainedCell(board, 4, BOX_LAYOUTS[4]))
+      .toEqual({ rowIndex: 2, columnIndex: 0, candidates: [] });
+  });
+
+  it("uses rectangular boxes and applies row, column, and box constraints", () => {
+    const board = [
+      [0, 1, 0, 0, 0, 0],
+      [0, 2, 0, 0, 0, 0],
+      [3, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0],
+    ];
+
+    expect(findMostConstrainedCell(board, 6, BOX_LAYOUTS[6]))
+      .toEqual({ rowIndex: 0, columnIndex: 0, candidates: [4, 5, 6] });
+  });
 });
