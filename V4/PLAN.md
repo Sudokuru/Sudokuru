@@ -1,4 +1,4 @@
-# Sudokuru 4.0 Rebuild Plan Revision 1.9
+# Sudokuru 4.0 Rebuild Plan Revision 1.11
 
 ## TL;DR
 
@@ -12,6 +12,15 @@ Rebuild the `Sudokuru` package (v4.0) as a **modular, functional, immutable** Su
 
 ## Changelog
 
+* 1.11
+  * Implemented `getGameDifficulty` with nine data-backed, contiguous V4 score bands using the existing label names
+  * Added a Clearinghouse calibration workflow independent of hint support and legacy exports
+  * Improved unique-solution search with deterministic most-constrained-cell traversal for full-corpus validation
+
+* 1.10
+  * Implemented the difficulty module using bounded refutation and early single availability (dependency scores)
+  * Updated `getRawDifficulty` to accept immutable inputs and an optional trusted matching solution, returning a deterministic integer that may be negative and is `0` for completed puzzles
+  * Documented optional `RawDifficultyOptions` for tuning sampling, trial budget, seeds, weights, normalization, refutation cap, and output scale
 * 1.9
   * Replaced SudokuVision strategy queues with lazy location generators
   * Changed the SudokuVision interface from `pop()` to generator-style `next()`
@@ -268,11 +277,12 @@ A stage may include any of the following (each optional):
 
 **Notes**
 
-* Returns the associated difficulty bracket name of the raw difficulty.
-* Should be within the ballpark of other 3rd party solvers (e.g., Sudoku Coach)
-* Current “grandmaster” naming likely gets toned down.
-* Potential future feature: tiered labels (I/II/III + Gold/Silver/Bronze).
-* Keep v4.0 scope small: return a stable label, keep tiers as future toggle.
+* Import `getGameDifficulty` from `gameDifficulty.ts`. It returns one of the nine `GameDifficulty` names, novice through grandmaster.
+* Uses eight inclusive lower boundaries calibrated to approximately equal populations across 140,000 unique Clearinghouse puzzles, with tied scores kept together.
+* Classifies raw scores directly, including negative values and zero.
+* Calibrated for original 9x9 puzzles scored with default `getRawDifficulty` options. External solver equivalence, other board sizes, and custom scoring options are not calibrated.
+* See calibration report and reproduction instructions in the sibling Clearinghouse checkout (`calibration/README.md`) for exact boundaries, coverage, provenance, and source distributions.
+* Tiered labels remain a future feature.
 
 ---
 
@@ -603,8 +613,8 @@ For each strategy:
 | ☑      | `getHint`                                    | Deterministic; staged hints; strategy ordering; tests              | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `getAllHints`                                | Deterministic; uses one required strategy; tests                   | <https://github.com/Sudokuru/Sudokuru/pull/119> |
 | ☑      | `applyHint`                                  | Pure; correct diffs; tests                                         | <https://github.com/Sudokuru/Sudokuru/pull/119> |
-| ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | —       |
-| ☐      | `getGameDifficulty` (placeholder ok)         | Returns `GameDifficulty`; boundaries documented                    | —       |
+| ☑      | Difficulty module                            | `getRawDifficulty` returns stable number; tests                    | <https://github.com/Sudokuru/Sudokuru/pull/122> |
+| ☑      | `getGameDifficulty`                          | Returns `GameDifficulty`; corpus-calibrated boundaries documented and tested | <https://github.com/Sudokuru/Sudokuru/pull/123> |
 | ☐      | `getGivensCount`                             | Correct count; tests                                               | —       |
 | ☐      | `getSudokuData`                              | Produces SudokuData; drill loop stable; tests                      | —       |
 | ☐      | Simplify notes doc                           | Example + approval                                                 | —       |
